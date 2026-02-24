@@ -1,0 +1,15 @@
+# SCADA LINKER Web Application Dependencies
+# Python 3.6+ required
+
+# Web Framework
+Flask>=3.0.0
+
+# Database Drivers
+pyodbc>=4.0.39
+pymssql>=2.2.11
+
+# Standard library modules (no installation needed):
+# - sqlite3 (built-in)
+# - os (built-in)
+# - sys (built-in)
+

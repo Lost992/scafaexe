@@ -1,0 +1,1302 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "SCADA LINKER API",
+    "description": "API for SCADA LINKER Management System - OTP, License Activation, SCADA Data Insertion, Authentication, User Management, Role & Permission Management, Database Settings, and Status Monitoring",
+    "version": "2.0",
+    "contact": {
+      "name": "SCADA LINKER Support"
+    }
+  },
+  "host": "localhost:5000",
+  "basePath": "/",
+  "schemes": [
+    "http",
+    "https"
+  ],
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "description": "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\""
+    }
+  },
+  "paths": {
+    "/api/generate-otp": {
+      "post": {
+        "tags": ["OTP & License"],
+        "summary": "Generate OTP",
+        "description": "Generates a one-time password (OTP) using the provided license key",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/OTP"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OTP generated successfully",
+            "schema": {
+              "$ref": "#/definitions/OTPResponse"
+            }
+          },
+          "400": {
+            "description": "Error in request"
+          }
+        }
+      }
+    },
+    "/api/activate-license": {
+      "post": {
+        "tags": ["OTP & License"],
+        "summary": "Activate License",
+        "description": "Activates a license using the provided license key and OTP",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/OTP"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "License activated successfully",
+            "schema": {
+              "$ref": "#/definitions/ActivateLicenseResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid OTP or License Key"
+          }
+        }
+      }
+    },
+    "/api/insert-data": {
+      "post": {
+        "tags": ["SCADA Data"],
+        "summary": "Insert SCADA Data",
+        "description": "Inserts SCADA data including tag values (TagItem1 to TagItem166) and a datetime into SQL Server",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/InsertData"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data inserted successfully",
+            "schema": {
+              "$ref": "#/definitions/InsertDataResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "User Login",
+        "description": "Authenticate user and get JWT token",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Login"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "schema": {
+              "$ref": "#/definitions/LoginResponse"
+            }
+          },
+          "401": {
+            "description": "Invalid email or password"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "User Registration",
+        "description": "Register a new user account",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Register"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registration successful",
+            "schema": {
+              "$ref": "#/definitions/LoginResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request (user already exists or validation error)"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "User Logout",
+        "description": "Logout current user",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logout successful"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get Current User",
+        "description": "Get current authenticated user information",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User information",
+            "schema": {
+              "$ref": "#/definitions/UserInfo"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get All Users",
+        "description": "Retrieve all users with optional search and sort",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "description": "Search term for name or email"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "type": "string",
+            "description": "Sort field and order (e.g., 'name:ASC' or 'created_at:DESC')"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of users",
+            "schema": {
+              "$ref": "#/definitions/UsersListResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Users"],
+        "summary": "Create User",
+        "description": "Create a new user account",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "User created successfully",
+            "schema": {
+              "$ref": "#/definitions/UserResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request (user already exists or validation error)"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/users/{user_id}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get User by ID",
+        "description": "Retrieve a specific user by ID",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "User ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User information",
+            "schema": {
+              "$ref": "#/definitions/UserResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Users"],
+        "summary": "Update User",
+        "description": "Update user information",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "User ID"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User updated successfully",
+            "schema": {
+              "$ref": "#/definitions/UserResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Users"],
+        "summary": "Delete User",
+        "description": "Delete a user",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "User ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User deleted successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/api/users/bulk": {
+      "delete": {
+        "tags": ["Users"],
+        "summary": "Bulk Delete Users",
+        "description": "Delete multiple users at once",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkDeleteRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users deleted successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/roles": {
+      "get": {
+        "tags": ["Roles"],
+        "summary": "Get All Roles",
+        "description": "Retrieve all roles with optional search and sort",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "description": "Search term for title or description"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "type": "string",
+            "description": "Sort field and order"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of roles",
+            "schema": {
+              "$ref": "#/definitions/RolesListResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Roles"],
+        "summary": "Create Role",
+        "description": "Create a new role with permissions",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Role"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Role created successfully",
+            "schema": {
+              "$ref": "#/definitions/RoleResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/roles/{role_id}": {
+      "get": {
+        "tags": ["Roles"],
+        "summary": "Get Role by ID",
+        "description": "Retrieve a specific role by ID",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "Role ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role information",
+            "schema": {
+              "$ref": "#/definitions/RoleResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Role not found"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Roles"],
+        "summary": "Update Role",
+        "description": "Update role information and permissions",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "Role ID"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Role"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role updated successfully",
+            "schema": {
+              "$ref": "#/definitions/RoleResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Role not found or cannot be updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Roles"],
+        "summary": "Delete Role",
+        "description": "Delete a role (admin and user roles cannot be deleted)",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "Role ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role deleted successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Role not found or cannot be deleted"
+          }
+        }
+      }
+    },
+    "/api/roles/bulk": {
+      "delete": {
+        "tags": ["Roles"],
+        "summary": "Bulk Delete Roles",
+        "description": "Delete multiple roles at once",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BulkDeleteRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Roles deleted successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/roles/{role_id}/permissions": {
+      "get": {
+        "tags": ["Permissions"],
+        "summary": "Get Role Permissions",
+        "description": "Get all permissions assigned to a role",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "type": "integer",
+            "required": true,
+            "description": "Role ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of permissions",
+            "schema": {
+              "$ref": "#/definitions/PermissionsListResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Role not found"
+          }
+        }
+      }
+    },
+    "/api/permissions": {
+      "get": {
+        "tags": ["Permissions"],
+        "summary": "Get All Permissions",
+        "description": "Get all available permissions grouped by module",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Permissions grouped by module",
+            "schema": {
+              "$ref": "#/definitions/PermissionsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "tags": ["Settings"],
+        "summary": "Get Connection Settings",
+        "description": "Get SQL Server connection settings (password is masked)",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Connection settings",
+            "schema": {
+              "$ref": "#/definitions/SettingsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Settings"],
+        "summary": "Save Connection Settings",
+        "description": "Save SQL Server connection settings",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Settings"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings saved successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/settings/test": {
+      "post": {
+        "tags": ["Settings"],
+        "summary": "Test Connection",
+        "description": "Test SQL Server connection with provided settings",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Settings"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Connection test result",
+            "schema": {
+              "$ref": "#/definitions/TestConnectionResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/status": {
+      "get": {
+        "tags": ["Status"],
+        "summary": "Get SCADA LINKER Status",
+        "description": "Get the current status of SCADA LINKER tag reading service - whether it is running and reading tags",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SCADA LINKER status information",
+            "schema": {
+              "$ref": "#/definitions/Status"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/settings/drivers": {
+      "get": {
+        "tags": ["Settings"],
+        "summary": "Get Available Drivers",
+        "description": "Get list of available ODBC drivers and SQL Server versions",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available drivers and SQL Server versions",
+            "schema": {
+              "$ref": "#/definitions/DriversResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "OTP": {
+      "type": "object",
+      "properties": {
+        "license_key": {
+          "type": "string",
+          "description": "The license key"
+        },
+        "otp": {
+          "type": "integer",
+          "description": "The OTP"
+        }
+      },
+      "required": ["license_key", "otp"]
+    },
+    "OTPResponse": {
+      "type": "object",
+      "properties": {
+        "otp": {
+          "type": "integer",
+          "description": "The generated OTP"
+        }
+      }
+    },
+    "ActivateLicenseResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "Activation success message",
+          "example": "License Activated Successfully"
+        }
+      }
+    },
+    "InsertData": {
+      "type": "object",
+      "properties": {
+        "license_key": {
+          "type": "string",
+          "description": "The license key"
+        },
+        "ci_datetime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date and time in format YYYY-MM-DD HH:MM:SS"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of tag values (TagItem1 to TagItem166)"
+        }
+      },
+      "required": ["license_key", "ci_datetime"]
+    },
+    "InsertDataResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "example": "Data inserted successfully"
+        }
+      }
+    },
+    "Login": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address"
+        },
+        "password": {
+          "type": "string",
+          "description": "User password"
+        },
+        "remember": {
+          "type": "boolean",
+          "description": "Remember me option"
+        }
+      },
+      "required": ["email", "password"]
+    },
+    "Register": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "User full name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address"
+        },
+        "password": {
+          "type": "string",
+          "description": "User password"
+        },
+        "password_confirmation": {
+          "type": "string",
+          "description": "Password confirmation (must match password)"
+        },
+        "about": {
+          "type": "string",
+          "description": "About user"
+        }
+      },
+      "required": ["name", "email", "password", "password_confirmation"]
+    },
+    "LoginResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "JWT authentication token"
+        },
+        "user": {
+          "$ref": "#/definitions/UserInfo"
+        }
+      }
+    },
+    "UserInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "User ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "User name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email"
+        },
+        "about": {
+          "type": "string",
+          "description": "About user"
+        },
+        "role_name": {
+          "type": "string",
+          "description": "User role name",
+          "example": "admin"
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of user permissions"
+        }
+      }
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "User full name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address"
+        },
+        "password": {
+          "type": "string",
+          "description": "User password"
+        },
+        "about": {
+          "type": "string",
+          "description": "About user"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role name (e.g., admin, user)"
+        }
+      },
+      "required": ["name", "email", "password"]
+    },
+    "UserResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string"
+        },
+        "role_name": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "UsersListResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserResponse"
+          }
+        }
+      }
+    },
+    "BulkDeleteRequest": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Array of IDs to delete"
+        }
+      },
+      "required": ["ids"]
+    },
+    "Role": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Role title"
+        },
+        "description": {
+          "type": "string",
+          "description": "Role description"
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "List of permission IDs"
+        }
+      },
+      "required": ["title", "description"]
+    },
+    "RoleResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "RolesListResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RoleResponse"
+          }
+        }
+      }
+    },
+    "Permission": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "PermissionsListResponse": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Permission"
+      }
+    },
+    "PermissionsResponse": {
+      "type": "object",
+      "properties": {
+        "crud_permissions": {
+          "type": "object",
+          "description": "Permissions grouped by module (users, tags, settings, roles)"
+        }
+      }
+    },
+    "Settings": {
+      "type": "object",
+      "properties": {
+        "server_address": {
+          "type": "string",
+          "description": "SQL Server address",
+          "example": "localhost"
+        },
+        "port": {
+          "type": "string",
+          "description": "SQL Server port",
+          "example": "1433"
+        },
+        "database_name": {
+          "type": "string",
+          "description": "Database name",
+          "example": "SCADA_ELECTRIC"
+        },
+        "username": {
+          "type": "string",
+          "description": "SQL Server username"
+        },
+        "password": {
+          "type": "string",
+          "description": "SQL Server password"
+        },
+        "sql_version": {
+          "type": "string",
+          "description": "SQL Server version",
+          "enum": ["SQL Server 2008", "SQL Server 2008 R2", "SQL Server 2012", "SQL Server 2014", "SQL Server 2016", "SQL Server 2017", "SQL Server 2019", "SQL Server 2022"]
+        },
+        "custom_driver": {
+          "type": "string",
+          "description": "Custom ODBC driver name (optional)"
+        }
+      },
+      "required": ["server_address", "port", "database_name", "username", "password", "sql_version"]
+    },
+    "SettingsResponse": {
+      "type": "object",
+      "properties": {
+        "server_address": {
+          "type": "string"
+        },
+        "port": {
+          "type": "string"
+        },
+        "database_name": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "description": "Password is masked as '***'"
+        },
+        "sql_version": {
+          "type": "string"
+        },
+        "custom_driver": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "TestConnectionResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean",
+          "description": "Connection test result"
+        },
+        "message": {
+          "type": "string",
+          "description": "Test result message"
+        },
+        "driver_used": {
+          "type": "string",
+          "description": "ODBC driver used for connection"
+        },
+        "server_version": {
+          "type": "string",
+          "description": "SQL Server version information"
+        }
+      }
+    },
+    "DriversResponse": {
+      "type": "object",
+      "properties": {
+        "available_drivers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of available ODBC drivers on the system"
+        },
+        "sql_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of supported SQL Server versions"
+        },
+        "driver_mapping": {
+          "type": "object",
+          "description": "Mapping of SQL Server versions to recommended ODBC drivers"
+        }
+      }
+    },
+    "Status": {
+      "type": "object",
+      "properties": {
+        "is_running": {
+          "type": "boolean",
+          "description": "Whether SCADA LINKER is currently reading tags"
+        },
+        "pid": {
+          "type": "integer",
+          "description": "Process ID if running",
+          "x-nullable": true
+        },
+        "last_start_time": {
+          "type": "string",
+          "description": "Last start time",
+          "x-nullable": true
+        },
+        "last_stop_time": {
+          "type": "string",
+          "description": "Last stop time",
+          "x-nullable": true
+        },
+        "last_read_time": {
+          "type": "string",
+          "description": "Last time tags were read",
+          "x-nullable": true
+        },
+        "total_tags_read": {
+          "type": "integer",
+          "description": "Total number of tags read",
+          "default": 0
+        },
+        "last_error": {
+          "type": "string",
+          "description": "Last error message if any",
+          "x-nullable": true
+        },
+        "updated_at": {
+          "type": "string",
+          "description": "Last update timestamp",
+          "x-nullable": true
+        }
+      }
+    }
+  }
+}

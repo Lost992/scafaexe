@@ -1,0 +1,28 @@
+# Production Docker Compose configuration
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+
+services:
+  api:
+    environment:
+      - FLASK_ENV=production
+    restart: always
+    # Remove volume mounts for production (use built image)
+    volumes:
+      - ./config:/app/config:ro
+      - ./logs:/app/logs
+      - api_certs:/app/certs:ro
+
+  frontend:
+    # Build production version
+    command: npm run build && npm run preview -- --host 0.0.0.0 --port 8081
+    environment:
+      - NODE_ENV=production
+      - VITE_API_URL=https://api.scada-linker.app
+    restart: always
+    volumes:
+      - frontend_certs:/app/certs:ro
+
+  nginx:
+    # Use production nginx config if different
+    restart: always
+

@@ -1,0 +1,336 @@
+/* Import Admin Dashboard CSS */
+@import './styles/bootstrap.min.css';
+@import './styles/iDashboard.css';
+@import './styles/theme.css';
+@import './styles/theme-override.css';
+@import './styles/auth.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --primary-color: #198754;
+    --dark-bg: #212529;
+    --dark-card: #2c3034;
+    --text-light: #f8f9fa;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 font-sans antialiased;
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    background-color: #f2f2f6;
+    color: rgba(0, 0, 0, 0.7);
+  }
+
+  /* Light Mode Styles - Ensure sidebar and cards are white */
+  body.light-theme {
+    background-color: #f2f2f6 !important;
+    color: rgba(0, 0, 0, 0.7) !important;
+  }
+
+  body.light-theme .yoo-sidebarheader {
+    background-color: #ffffff !important;
+    border-right-color: #e5e5e5 !important;
+  }
+
+  body.light-theme .yoo-sidebarheader-in {
+    background-color: #ffffff !important;
+  }
+
+  body.light-theme .yoo-sidebar-nav {
+    background-color: #ffffff !important;
+  }
+
+  body.light-theme .yoo-sidebar-nav-list {
+    background-color: #ffffff !important;
+  }
+
+  body.light-theme .yoo-sidebar-link-text {
+    color: rgba(0, 0, 0, 0.7) !important;
+  }
+
+  body.light-theme .yoo-card {
+    background-color: #ffffff !important;
+    border-color: #e5e5e5 !important;
+    color: rgba(0, 0, 0, 0.7) !important;
+  }
+
+  body.light-theme .yoo-card-body {
+    background-color: #ffffff !important;
+  }
+
+  body.light-theme .yoo-card-heading {
+    background-color: #ffffff !important;
+    border-bottom-color: #e5e5e5 !important;
+  }
+
+  body.light-theme .yoo-content {
+    background-color: #f2f2f6 !important;
+  }
+
+  body.light-theme .yoo-header {
+    background-color: #ffffff !important;
+    border-bottom-color: #e5e5e5 !important;
+  }
+
+  body.light-theme .yoo-main-header {
+    background-color: #ffffff !important;
+  }
+
+  body.light-theme .yoo-footer {
+    background-color: #ffffff !important;
+    border-top-color: #e5e5e5 !important;
+    color: rgba(0, 0, 0, 0.7) !important;
+  }
+
+  /* Dark Mode Styles */
+  body.dark-theme {
+    background-color: #1a1a1a !important;
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme,
+  body.dark-theme * {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+
+  /* Cards */
+  body.dark-theme .yoo-card {
+    background-color: #2d2d2d !important;
+    border-color: #404040 !important;
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .yoo-card.yoo-style1 {
+    background-color: #2d2d2d !important;
+    border-color: #404040 !important;
+  }
+
+  body.dark-theme .yoo-card-body {
+    background-color: #2d2d2d !important;
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .yoo-card-heading {
+    border-bottom-color: #404040 !important;
+    background-color: #2d2d2d !important;
+  }
+
+  body.dark-theme .yoo-card-heading-left {
+    background-color: #2d2d2d !important;
+  }
+
+  body.dark-theme .yoo-card-heading-right {
+    background-color: #2d2d2d !important;
+  }
+
+  body.dark-theme .yoo-card-title {
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .yoo-card-title-icon {
+    background-color: #404040 !important;
+  }
+
+  body.dark-theme .yoo-padd-lr-20 {
+    background-color: transparent !important;
+  }
+
+  /* Header */
+  body.dark-theme .yoo-header {
+    background-color: #1f1f1f !important;
+    border-bottom-color: #404040 !important;
+  }
+
+  body.dark-theme .yoo-main-header {
+    background-color: #1f1f1f !important;
+  }
+
+  body.dark-theme .yoo-logo-link {
+    color: #e5e5e5 !important;
+  }
+
+  /* Sidebar */
+  body.dark-theme .yoo-sidebarheader {
+    background-color: #1f1f1f !important;
+    border-right-color: #404040 !important;
+  }
+
+  body.dark-theme .yoo-sidebarheader-in {
+    background-color: #1f1f1f !important;
+  }
+
+  body.dark-theme .yoo-sidebar-nav {
+    background-color: #1f1f1f !important;
+  }
+
+  body.dark-theme .yoo-sidebar-nav-list {
+    background-color: #1f1f1f !important;
+  }
+
+  body.dark-theme .yoo-sidebar-nav-list li {
+    background-color: transparent !important;
+  }
+
+  body.dark-theme .yoo-sidebar-link-text {
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .yoo-sidebar-link-title {
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .yoo-sidebar-link-title:hover {
+    background-color: #2d2d2d !important;
+  }
+
+  body.dark-theme .yoo-sidebar-nav-list li.active {
+    background-color: #2d2d2d !important;
+  }
+
+  body.dark-theme .yoo-sidebar-nav-list li.active .yoo-sidebar-link-text {
+    color: #fff !important;
+  }
+
+  body.dark-theme .yoo-sidebar-nav-dropdown {
+    background-color: #1f1f1f !important;
+  }
+
+  body.dark-theme .yoo-sidebar-nav-dropdown li {
+    background-color: transparent !important;
+  }
+
+  body.dark-theme .yoo-sidebar-nav-dropdown li .yoo-sidebar-link-text {
+    color: #b0b0b0 !important;
+  }
+
+  body.dark-theme .yoo-sidebar-nav-dropdown li.active .yoo-sidebar-link-text {
+    color: #fff !important;
+  }
+
+  /* Footer */
+  body.dark-theme .yoo-footer {
+    background-color: #1f1f1f !important;
+    border-top-color: #404040 !important;
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .yoo-copyride {
+    color: #e5e5e5 !important;
+  }
+
+  /* Forms */
+  body.dark-theme .form-control {
+    background-color: #2d2d2d !important;
+    border-color: #404040 !important;
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .form-control:focus {
+    background-color: #2d2d2d !important;
+    border-color: #198754 !important;
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .form-group label {
+    color: #e5e5e5 !important;
+  }
+
+  /* Dropdowns */
+  body.dark-theme .yoo-dropdown {
+    background-color: #2d2d2d !important;
+    border-color: #404040 !important;
+  }
+
+  body.dark-theme .yoo-dropdown a {
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .yoo-dropdown a:hover {
+    background-color: #404040 !important;
+  }
+
+  /* Profile Dropdown */
+  body.dark-theme .yoo-profile-nav-text span,
+  body.dark-theme .yoo-profile-nav-text h4 {
+    color: #e5e5e5 !important;
+  }
+
+  /* Content Area */
+  body.dark-theme .yoo-content {
+    background-color: #1a1a1a !important;
+  }
+
+  /* Uikits */
+  body.dark-theme .yoo-uikits-title {
+    color: #e5e5e5 !important;
+  }
+
+  body.dark-theme .yoo-uikits-heading p {
+    color: #b0b0b0 !important;
+  }
+
+  /* Icon Boxes */
+  body.dark-theme .yoo-iconbox {
+    background-color: #2d2d2d !important;
+  }
+
+  body.dark-theme .yoo-iconbox-title {
+    color: #b0b0b0 !important;
+  }
+
+  body.dark-theme .yoo-iconbox-number {
+    color: #e5e5e5 !important;
+  }
+
+  code {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+  }
+}
+
+@layer components {
+  /* Bootstrap Dark Theme Overrides (for compatibility) */
+  .bg-dark {
+    @apply bg-dark-bg;
+  }
+
+  .card {
+    @apply bg-dark-card border border-dark-border text-gray-100;
+  }
+
+  .card-header {
+    @apply bg-dark-header border-b border-dark-border;
+  }
+
+  .table-dark {
+    @apply bg-dark-card;
+  }
+
+  .form-control, .form-select {
+    @apply bg-dark-header border-dark-border text-gray-100;
+  }
+
+  .form-control:focus, .form-select:focus {
+    @apply bg-dark-header border-primary ring-2 ring-primary/25 text-gray-100;
+  }
+
+  .modal-content {
+    @apply bg-dark-card text-gray-100;
+  }
+
+  .modal-header {
+    @apply border-b border-dark-border;
+  }
+
+  .modal-footer {
+    @apply border-t border-dark-border;
+  }
+
+  .btn-primary {
+    @apply bg-primary hover:bg-primary-hover border-primary hover:border-primary-dark text-white;
+  }
+}
+

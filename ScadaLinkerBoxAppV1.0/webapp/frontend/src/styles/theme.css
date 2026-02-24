@@ -1,0 +1,60 @@
+/* Theme Variables */
+:root {
+  --bg-primary: #f2f2f6;
+  --bg-secondary: #ffffff;
+  --text-primary: rgba(0, 0, 0, 0.7);
+  --text-secondary: rgba(0, 0, 0, 0.5);
+  --border-color: #e5e5e5;
+  --card-bg: #ffffff;
+  --header-bg: #ffffff;
+  --sidebar-bg: #ffffff;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #2d2d2d;
+  --text-primary: #e5e5e5;
+  --text-secondary: #b0b0b0;
+  --border-color: #404040;
+  --card-bg: #2d2d2d;
+  --header-bg: #1f1f1f;
+  --sidebar-bg: #1f1f1f;
+}
+
+/* Override iDashboard.css for dark mode */
+[data-theme="dark"] body {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .yoo-content {
+  background-color: var(--bg-primary) !important;
+}
+
+[data-theme="dark"] .yoo-card {
+  background-color: var(--card-bg) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .yoo-header {
+  background-color: var(--header-bg) !important;
+  border-bottom-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .yoo-sidebarheader {
+  background-color: var(--sidebar-bg) !important;
+  border-right-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .yoo-footer {
+  background-color: var(--header-bg) !important;
+  border-top-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Smooth transitions */
+* {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+

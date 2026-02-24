@@ -1,0 +1,60 @@
+/* Force override iDashboard.css styles for theme switching */
+
+/* Light Theme - Ensure white backgrounds */
+body.light-theme .yoo-sidebarheader,
+body.light-theme .yoo-sidebarheader-in,
+body.light-theme .yoo-sidebar-nav,
+body.light-theme .yoo-sidebar-nav-list {
+  background-color: #ffffff !important;
+}
+
+body.light-theme .yoo-card,
+body.light-theme .yoo-card-body,
+body.light-theme .yoo-card-heading,
+body.light-theme .yoo-card-heading-left,
+body.light-theme .yoo-card-heading-right {
+  background-color: #ffffff !important;
+}
+
+body.light-theme .yoo-header,
+body.light-theme .yoo-main-header,
+body.light-theme .yoo-main-header-in {
+  background-color: #ffffff !important;
+}
+
+body.light-theme .yoo-footer {
+  background-color: #ffffff !important;
+}
+
+/* .yoo-content สีเทาใช้จาก body ใน iDashboard.css (ไม่ซ้ำสองชั้น) */
+
+/* Dark Theme - Ensure dark backgrounds */
+body.dark-theme .yoo-sidebarheader,
+body.dark-theme .yoo-sidebarheader-in,
+body.dark-theme .yoo-sidebar-nav,
+body.dark-theme .yoo-sidebar-nav-list {
+  background-color: #1f1f1f !important;
+}
+
+body.dark-theme .yoo-card,
+body.dark-theme .yoo-card-body,
+body.dark-theme .yoo-card-heading,
+body.dark-theme .yoo-card-heading-left,
+body.dark-theme .yoo-card-heading-right {
+  background-color: #2d2d2d !important;
+}
+
+body.dark-theme .yoo-header,
+body.dark-theme .yoo-main-header,
+body.dark-theme .yoo-main-header-in {
+  background-color: #1f1f1f !important;
+}
+
+body.dark-theme .yoo-footer {
+  background-color: #1f1f1f !important;
+}
+
+body.dark-theme .yoo-content {
+  background-color: #1a1a1a !important;
+}
+

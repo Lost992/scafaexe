@@ -1,0 +1,62 @@
+# SQL Server Express 2025 for SCADA LINKER
+# Usage: docker-compose -f ../docker-compose.yml -f docker-compose.yml up -d
+
+services:
+  # SQL Server Express 2025 for Linux
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: scada-linker-sqlserver
+    ports:
+      - "1433:1433"  # Expose for external access (remove in production)
+    environment:
+      # SQL Server Configuration
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=ScadaLinker@2025!  # ⚠️ Change in production!
+      - MSSQL_PID=Express
+      - MSSQL_AGENT_ENABLED=true
+      - MSSQL_COLLATION=SQL_Latin1_General_CP1_CI_AS
+      # Performance settings
+      - MSSQL_MEMORY_LIMIT_MB=2048
+      - MSSQL_MAX_MEMORY_MB=2048
+      # Log management settings (prevent log file bloat)
+      - MSSQL_LOG_DIR=/var/opt/mssql/log
+      - MSSQL_BACKUP_DIR=/var/opt/mssql/backup
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - sqlserver_logs:/var/opt/mssql/log
+      - sqlserver_backup:/var/opt/mssql/backup
+      - ./scripts/init:/docker-entrypoint-initdb.d:ro
+      - ./scripts/log-management.sql:/docker-entrypoint-initdb.d/99-log-management.sql:ro
+      - ./scripts/maintenance-job.sql:/opt/mssql/scripts/maintenance-job.sql:ro
+    networks:
+      - scada-network
+    restart: unless-stopped
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    # Allow SQL Server to use more resources
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 1G
+
+volumes:
+  sqlserver_data:
+    driver: local
+    name: scada-linker-sqlserver-data
+  sqlserver_logs:
+    driver: local
+    name: scada-linker-sqlserver-logs
+  sqlserver_backup:
+    driver: local
+    name: scada-linker-sqlserver-backup
+
+networks:
+  scada-network:
+    external: true
+    name: scada-linker-network

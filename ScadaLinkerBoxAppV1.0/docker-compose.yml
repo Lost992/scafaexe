@@ -1,0 +1,83 @@
+services:
+  # Backend API Service
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: scada-linker-api
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./api:/app
+      - ./config:/app/config
+      - ./logs:/app/logs
+      - api_certs:/app/certs
+    environment:
+      - FLASK_ENV=development
+      - PYTHONUNBUFFERED=1
+    networks:
+      - scada-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "https://localhost:5000/status", "-k"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend Service
+  frontend:
+    build:
+      context: ./webapp/frontend
+      dockerfile: Dockerfile
+    container_name: scada-linker-frontend
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./webapp/frontend:/app
+      - /app/node_modules
+      - frontend_certs:/app/certs
+    environment:
+      - VITE_API_URL=https://api.scada-linker.app
+      - NODE_ENV=development
+    networks:
+      - scada-network
+    depends_on:
+      - api
+    restart: unless-stopped
+    command: npm run dev -- --host 0.0.0.0
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: scada-linker-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/scada-linker-docker.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./webapp/frontend/certs:/etc/nginx/certs/frontend:ro
+      - ./api/certs:/etc/nginx/certs/api:ro
+    networks:
+      - scada-network
+    depends_on:
+      - api
+      - frontend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  api_certs:
+    driver: local
+  frontend_certs:
+    driver: local
+
+networks:
+  scada-network:
+    driver: bridge
+    name: scada-linker-network
+

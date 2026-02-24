@@ -1,0 +1,11 @@
+Flask==3.1.2
+Werkzeug==3.1.2
+python-dotenv==0.20.0  # Optional if using environment variables
+flask-swagger-ui
+flask-restx
+flask-cors
+pyodbc
+pymssql
+loging
+PyJWT==2.8.0
+psutil

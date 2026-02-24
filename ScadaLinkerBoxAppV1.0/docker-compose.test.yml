@@ -1,0 +1,24 @@
+# SQL Server Express 2025 for Testing
+# Usage: docker-compose -f docker-compose.yml -f sqlserver/docker-compose.yml up -d
+# 
+# Note: SQL Server configuration has been moved to sqlserver/docker-compose.yml
+# This file is kept for backward compatibility but now references the new location
+#
+# For new installations, use:
+#   docker-compose -f docker-compose.yml -f sqlserver/docker-compose.yml up -d
+
+# Import SQL Server service from sqlserver directory
+# The sqlserver/docker-compose.yml contains the full SQL Server configuration
+
+# Update API service to depend on SQL Server (when using sqlserver/docker-compose.yml)
+services:
+  api:
+    environment:
+      - SQL_SERVER_HOST=sqlserver
+      - SQL_SERVER_PORT=1433
+      - SQL_SERVER_USER=sa
+      - SQL_SERVER_PASSWORD=ScadaLinker@2025!
+      - SQL_SERVER_DATABASE=SCADA_Linker
+    depends_on:
+      sqlserver:
+        condition: service_healthy

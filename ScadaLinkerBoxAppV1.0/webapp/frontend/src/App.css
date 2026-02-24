@@ -1,0 +1,7 @@
+/* App styles - Now using Tailwind CSS */
+.App {
+  @apply min-h-screen bg-dark-bg;
+}
+
+/* You can still use custom CSS classes here if needed */
+
